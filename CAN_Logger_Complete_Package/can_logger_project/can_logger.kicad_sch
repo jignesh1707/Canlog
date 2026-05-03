@@ -1,0 +1,443 @@
+(kicad_sch
+  (version 20231120)
+  (generator "CAN_Logger_Jack")
+  (paper "A3")
+  (title_block
+    (title "CAN Bus Fleet Data Logger")
+    (date "2026-04-25")
+    (rev "1.0")
+    (company "Jack Electronics, Vadodara")
+    (comment 1 "ESP32 + MCP2515 + SIM7600E + NEO-6M GPS")
+    (comment 2 "24V Commercial Vehicle - BS6 Trucks/Buses")
+    (comment 3 "J1939 / OBD-II CAN Interface")
+    (comment 4 "PCB: 130x100mm, 2-Layer, 2oz Copper")
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; POWER SYMBOLS
+  ;; ─────────────────────────────────────────────────
+
+  (lib_symbols
+    (symbol "PWR_FLAG"
+      (pin power_in "~" (at 0 0 0) (length 0))
+      (rectangle (start -1 -1) (end 1 1) (stroke (width 0)) (fill (type none)))
+    )
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; POWER NETS
+  ;; ─────────────────────────────────────────────────
+
+  ;; VIN 24V (from vehicle)
+  (wire (pts (xy 20 10) (xy 20 15)))
+  (label (at 20 10 0) (text "VIN_24V"))
+
+  ;; 5V rail
+  (wire (pts (xy 60 10) (xy 60 15)))
+  (label (at 60 10 0) (text "+5V"))
+
+  ;; 3V3 rail
+  (wire (pts (xy 100 10) (xy 100 15)))
+  (label (at 100 10 0) (text "+3V3"))
+
+  ;; GND net
+  (wire (pts (xy 140 10) (xy 140 15)))
+  (label (at 140 10 0) (text "GND"))
+
+  ;; ─────────────────────────────────────────────────
+  ;; U1 - OBD-II / J1939 CONNECTOR (DB9 Male)
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:DB9_Male") (at 20 30 0) (unit 1)
+    (reference "J1") (value "OBD_J1939_DB9")
+    (property "Reference" "J1" (at 20 22 0))
+    (property "Value" "DB9 OBD-II/J1939" (at 20 23 0))
+    (pin "1" (at 15 28 0) (name "PWR_12/24V"))
+    (pin "2" (at 15 29 0) (name "CANH"))
+    (pin "3" (at 15 30 0) (name "CANL"))
+    (pin "4" (at 15 31 0) (name "GND"))
+    (pin "5" (at 15 32 0) (name "SHIELD"))
+  )
+  (wire (pts (xy 25 29) (xy 35 29)))  ;; CANH to transceiver
+  (wire (pts (xy 25 30) (xy 35 30)))  ;; CANL to transceiver
+  (label (at 35 29 0) (text "CANH"))
+  (label (at 35 30 0) (text "CANL"))
+
+  ;; ─────────────────────────────────────────────────
+  ;; U2 - TJA1050 CAN TRANSCEIVER
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Interface_CAN_LIN:TJA1050") (at 50 30 0) (unit 1)
+    (reference "U2") (value "TJA1050")
+    (property "Reference" "U2" (at 50 22 0))
+    (property "Value" "TJA1050 CAN Transceiver" (at 50 23 0))
+    (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 50 24 0))
+    (pin "1" (at 45 28 0) (name "TXD"))   ;; from MCP2515
+    (pin "2" (at 45 29 0) (name "GND"))
+    (pin "3" (at 45 30 0) (name "VCC"))   ;; +5V
+    (pin "4" (at 45 31 0) (name "RXD"))   ;; to MCP2515
+    (pin "6" (at 55 29 0) (name "CANL"))
+    (pin "7" (at 55 28 0) (name "CANH"))
+    (pin "8" (at 45 27 0) (name "S"))     ;; Mode: GND=normal
+  )
+  (wire (pts (xy 55 28) (xy 60 28)))
+  (wire (pts (xy 55 29) (xy 60 29)))
+  (label (at 60 28 0) (text "CANH"))
+  (label (at 60 29 0) (text "CANL"))
+  (wire (pts (xy 45 27) (xy 43 27)))  ;; S pin to GND
+  (label (at 43 27 0) (text "GND"))
+
+  ;; 120R termination resistor across CANH-CANL
+  (symbol (lib_id "Device:R") (at 65 28 0) (unit 1)
+    (reference "R1") (value "120R")
+    (property "Reference" "R1" (at 65 26 0))
+    (property "Value" "120R 0805" (at 65 27 0))
+  )
+  (wire (pts (xy 63 28) (xy 64 28)))
+  (wire (pts (xy 66 28) (xy 67 28)))
+  (wire (pts (xy 63 29) (xy 64 29)))
+  (wire (pts (xy 66 29) (xy 67 29)))
+  (label (at 63 28 0) (text "CANH"))
+  (label (at 63 29 0) (text "CANL"))
+
+  ;; ─────────────────────────────────────────────────
+  ;; U3 - MCP2515 CAN CONTROLLER
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Interface_CAN_LIN:MCP2515") (at 85 30 0) (unit 1)
+    (reference "U3") (value "MCP2515-I/SO")
+    (property "Reference" "U3" (at 85 20 0))
+    (property "Value" "MCP2515 CAN Controller" (at 85 21 0))
+    (property "Footprint" "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm" (at 85 22 0))
+    (pin "1"  (at 80 25 0) (name "TXCAN"))
+    (pin "2"  (at 80 26 0) (name "RXCAN"))
+    (pin "3"  (at 80 27 0) (name "CLKOUT"))
+    (pin "4"  (at 80 28 0) (name "~{INT}"))
+    (pin "5"  (at 80 29 0) (name "SCK"))
+    (pin "6"  (at 80 30 0) (name "SI"))
+    (pin "7"  (at 80 31 0) (name "SO"))
+    (pin "8"  (at 80 32 0) (name "~{CS}"))
+    (pin "9"  (at 80 33 0) (name "VDD"))
+    (pin "10" (at 80 34 0) (name "VSS"))
+    (pin "17" (at 90 25 0) (name "OSC1"))
+    (pin "18" (at 90 26 0) (name "OSC2"))
+  )
+  ;; MCP2515 -> TJA1050 connections
+  (wire (pts (xy 80 25) (xy 77 25)))
+  (label (at 77 25 0) (text "CAN_TX"))
+  (wire (pts (xy 80 26) (xy 77 26)))
+  (label (at 77 26 0) (text "CAN_RX"))
+  ;; SPI to ESP32
+  (wire (pts (xy 80 29) (xy 77 29)))
+  (label (at 77 29 0) (text "SPI_SCK"))
+  (wire (pts (xy 80 30) (xy 77 30)))
+  (label (at 77 30 0) (text "SPI_MOSI"))
+  (wire (pts (xy 80 31) (xy 77 31)))
+  (label (at 77 31 0) (text "SPI_MISO"))
+  (wire (pts (xy 80 32) (xy 77 32)))
+  (label (at 77 32 0) (text "CAN_CS"))
+  (wire (pts (xy 80 28) (xy 77 28)))
+  (label (at 77 28 0) (text "CAN_INT"))
+  ;; 8MHz Crystal
+  (symbol (lib_id "Device:Crystal") (at 95 25 0) (unit 1)
+    (reference "Y1") (value "8MHz")
+    (property "Reference" "Y1" (at 95 23 0))
+    (property "Value" "8MHz Crystal" (at 95 24 0))
+    (property "Footprint" "Crystal:Crystal_HC49-U_Vertical" (at 95 22 0))
+  )
+  ;; Decoupling cap for MCP2515
+  (symbol (lib_id "Device:C") (at 92 34 0) (unit 1)
+    (reference "C1") (value "100nF")
+    (property "Reference" "C1" (at 92 32 0))
+    (property "Value" "100nF 0805" (at 92 33 0))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; U4 - ESP32-WROOM-32 MODULE
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "RF_Module:ESP32-WROOM-32") (at 130 35 0) (unit 1)
+    (reference "U4") (value "ESP32-WROOM-32")
+    (property "Reference" "U4" (at 130 18 0))
+    (property "Value" "ESP32-WROOM-32" (at 130 19 0))
+    (property "Footprint" "RF_Module:ESP32-WROOM-32" (at 130 20 0))
+    ;; SPI pins for MCP2515
+    (pin "IO18" (at 120 30 0) (name "IO18/SCK"))
+    (pin "IO23" (at 120 31 0) (name "IO23/MOSI"))
+    (pin "IO19" (at 120 32 0) (name "IO19/MISO"))
+    (pin "IO5"  (at 120 33 0) (name "IO5/CAN_CS"))
+    (pin "IO4"  (at 120 34 0) (name "IO4/CAN_INT"))
+    ;; SD card SPI pins
+    (pin "IO14" (at 120 36 0) (name "IO14/SD_SCK"))
+    (pin "IO13" (at 120 37 0) (name "IO13/SD_MOSI"))
+    (pin "IO12" (at 120 38 0) (name "IO12/SD_MISO"))
+    (pin "IO15" (at 120 39 0) (name "IO15/SD_CS"))
+    ;; UART to SIM7600
+    (pin "IO16" (at 120 41 0) (name "IO16/RX2"))
+    (pin "IO17" (at 120 42 0) (name "IO17/TX2"))
+    (pin "IO2"  (at 120 43 0) (name "IO2/SIM_PWR"))
+    ;; UART to GPS
+    (pin "IO32" (at 120 45 0) (name "IO32/GPS_RX"))
+    (pin "IO33" (at 120 46 0) (name "IO33/GPS_TX"))
+    ;; I2C for DS3231 RTC
+    (pin "IO21" (at 120 48 0) (name "IO21/SDA"))
+    (pin "IO22" (at 120 49 0) (name "IO22/SCL"))
+    ;; Power
+    (pin "3V3"  (at 120 51 0) (name "3V3"))
+    (pin "GND"  (at 120 52 0) (name "GND"))
+    (pin "EN"   (at 120 53 0) (name "EN"))
+  )
+  ;; SPI labels
+  (label (at 120 30 0) (text "SPI_SCK"))
+  (label (at 120 31 0) (text "SPI_MOSI"))
+  (label (at 120 32 0) (text "SPI_MISO"))
+  (label (at 120 33 0) (text "CAN_CS"))
+  (label (at 120 34 0) (text "CAN_INT"))
+  ;; SD labels
+  (label (at 120 36 0) (text "SD_SCK"))
+  (label (at 120 37 0) (text "SD_MOSI"))
+  (label (at 120 38 0) (text "SD_MISO"))
+  (label (at 120 39 0) (text "SD_CS"))
+  ;; SIM7600 UART labels
+  (label (at 120 41 0) (text "SIM_TX"))
+  (label (at 120 42 0) (text "SIM_RX"))
+  (label (at 120 43 0) (text "SIM_PWR_EN"))
+  ;; GPS UART labels
+  (label (at 120 45 0) (text "GPS_TX"))
+  (label (at 120 46 0) (text "GPS_RX"))
+  ;; I2C labels
+  (label (at 120 48 0) (text "I2C_SDA"))
+  (label (at 120 49 0) (text "I2C_SCL"))
+
+  ;; ─────────────────────────────────────────────────
+  ;; U5 - LM2596 POWER MODULE  24V -> 5V
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Regulator_Switching:LM2596T-5") (at 25 65 0) (unit 1)
+    (reference "U5") (value "LM2596-5V")
+    (property "Reference" "U5" (at 25 60 0))
+    (property "Value" "LM2596 24V->5V 3A" (at 25 61 0))
+    (property "Footprint" "Package_TO_SOT_THT:TO-263-5" (at 25 62 0))
+    (pin "1" (at 20 64 0) (name "IN"))
+    (pin "2" (at 20 65 0) (name "OUT"))
+    (pin "3" (at 20 66 0) (name "GND"))
+    (pin "4" (at 20 67 0) (name "FB"))
+    (pin "5" (at 20 68 0) (name "ON/~{OFF}"))
+  )
+  (wire (pts (xy 20 64) (xy 15 64)))
+  (label (at 15 64 0) (text "VIN_24V"))
+  (wire (pts (xy 20 65) (xy 15 65)))
+  (label (at 15 65 0) (text "+5V"))
+  ;; Bulk caps
+  (symbol (lib_id "Device:C") (at 18 70 0) (unit 1)
+    (reference "C2") (value "1000uF/35V")
+    (property "Reference" "C2" (at 18 68 0))
+    (property "Value" "1000uF 35V Input Cap" (at 18 69 0))
+  )
+  (symbol (lib_id "Device:C") (at 28 70 0) (unit 1)
+    (reference "C3") (value "470uF/16V")
+    (property "Reference" "C3" (at 28 68 0))
+    (property "Value" "470uF 16V Output Cap" (at 28 69 0))
+  )
+  ;; Fuse on VIN
+  (symbol (lib_id "Device:Fuse") (at 10 64 0) (unit 1)
+    (reference "F1") (value "3A")
+    (property "Reference" "F1" (at 10 62 0))
+    (property "Value" "3A Blade Fuse" (at 10 63 0))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; U6 - AMS1117-3.3  5V -> 3.3V for ESP32
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Regulator_Linear:AMS1117-3.3") (at 60 65 0) (unit 1)
+    (reference "U6") (value "AMS1117-3.3")
+    (property "Reference" "U6" (at 60 62 0))
+    (property "Value" "AMS1117-3.3V 1A" (at 60 63 0))
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2" (at 60 64 0))
+    (pin "1" (at 55 64 0) (name "IN"))
+    (pin "2" (at 65 64 0) (name "OUT"))
+    (pin "3" (at 60 69 0) (name "GND"))
+  )
+  (wire (pts (xy 55 64) (xy 50 64)))
+  (label (at 50 64 0) (text "+5V"))
+  (wire (pts (xy 65 64) (xy 70 64)))
+  (label (at 70 64 0) (text "+3V3"))
+  (symbol (lib_id "Device:C") (at 58 70 0) (unit 1)
+    (reference "C4") (value "10uF")
+    (property "Reference" "C4" (at 58 68 0))
+    (property "Value" "10uF 0805 In" (at 58 69 0))
+  )
+  (symbol (lib_id "Device:C") (at 68 70 0) (unit 1)
+    (reference "C5") (value "22uF")
+    (property "Reference" "C5" (at 68 68 0))
+    (property "Value" "22uF 0805 Out" (at 68 69 0))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; U7 - SIM7600E 4G MODULE
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_01x08_Male") (at 170 30 0) (unit 1)
+    (reference "U7") (value "SIM7600E-H")
+    (property "Reference" "U7" (at 170 22 0))
+    (property "Value" "SIM7600E 4G Module" (at 170 23 0))
+    (pin "1" (at 165 25 0) (name "VCC_5V"))
+    (pin "2" (at 165 26 0) (name "GND"))
+    (pin "3" (at 165 27 0) (name "RXD"))
+    (pin "4" (at 165 28 0) (name "TXD"))
+    (pin "5" (at 165 29 0) (name "PWRKEY"))
+    (pin "6" (at 165 30 0) (name "STATUS"))
+    (pin "7" (at 165 31 0) (name "RI"))
+    (pin "8" (at 165 32 0) (name "DTR"))
+  )
+  (label (at 165 25 0) (text "+5V"))
+  (label (at 165 26 0) (text "GND"))
+  (label (at 165 27 0) (text "SIM_TX"))
+  (label (at 165 28 0) (text "SIM_RX"))
+  (label (at 165 29 0) (text "SIM_PWR_EN"))
+  ;; Decoupling caps for SIM7600 power surge
+  (symbol (lib_id "Device:C") (at 168 35 0) (unit 1)
+    (reference "C6") (value "1000uF/10V")
+    (property "Reference" "C6" (at 168 33 0))
+    (property "Value" "1000uF 10V - SIM7600 Bulk" (at 168 34 0))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; U8 - NEO-6M GPS MODULE
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_01x04_Male") (at 170 50 0) (unit 1)
+    (reference "U8") (value "NEO-6M")
+    (property "Reference" "U8" (at 170 46 0))
+    (property "Value" "u-blox NEO-6M GPS" (at 170 47 0))
+    (pin "1" (at 165 48 0) (name "VCC_3V3"))
+    (pin "2" (at 165 49 0) (name "GND"))
+    (pin "3" (at 165 50 0) (name "RX"))
+    (pin "4" (at 165 51 0) (name "TX"))
+  )
+  (label (at 165 48 0) (text "+3V3"))
+  (label (at 165 49 0) (text "GND"))
+  (label (at 165 50 0) (text "GPS_TX"))
+  (label (at 165 51 0) (text "GPS_RX"))
+
+  ;; ─────────────────────────────────────────────────
+  ;; U9 - DS3231 RTC MODULE
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_01x04_Male") (at 170 65 0) (unit 1)
+    (reference "U9") (value "DS3231")
+    (property "Reference" "U9" (at 170 62 0))
+    (property "Value" "DS3231 RTC + CR2032" (at 170 63 0))
+    (pin "1" (at 165 64 0) (name "VCC"))
+    (pin "2" (at 165 65 0) (name "GND"))
+    (pin "3" (at 165 66 0) (name "SDA"))
+    (pin "4" (at 165 67 0) (name "SCL"))
+  )
+  (label (at 165 64 0) (text "+3V3"))
+  (label (at 165 65 0) (text "GND"))
+  (label (at 165 66 0) (text "I2C_SDA"))
+  (label (at 165 67 0) (text "I2C_SCL"))
+  ;; I2C pull-ups
+  (symbol (lib_id "Device:R") (at 175 64 0) (unit 1)
+    (reference "R2") (value "4K7")
+    (property "Reference" "R2" (at 175 62 0))
+    (property "Value" "4K7 SDA Pull-up" (at 175 63 0))
+  )
+  (symbol (lib_id "Device:R") (at 180 64 0) (unit 1)
+    (reference "R3") (value "4K7")
+    (property "Reference" "R3" (at 180 62 0))
+    (property "Value" "4K7 SCL Pull-up" (at 180 63 0))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; U10 - MICRO SD CARD SLOT
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_01x06_Male") (at 170 80 0) (unit 1)
+    (reference "J2") (value "MicroSD_Slot")
+    (property "Reference" "J2" (at 170 76 0))
+    (property "Value" "Micro SD Card Slot" (at 170 77 0))
+    (pin "1" (at 165 78 0) (name "VCC_3V3"))
+    (pin "2" (at 165 79 0) (name "CS"))
+    (pin "3" (at 165 80 0) (name "MOSI"))
+    (pin "4" (at 165 81 0) (name "SCK"))
+    (pin "5" (at 165 82 0) (name "MISO"))
+    (pin "6" (at 165 83 0) (name "GND"))
+  )
+  (label (at 165 78 0) (text "+3V3"))
+  (label (at 165 79 0) (text "SD_CS"))
+  (label (at 165 80 0) (text "SD_MOSI"))
+  (label (at 165 81 0) (text "SD_SCK"))
+  (label (at 165 82 0) (text "SD_MISO"))
+  (label (at 165 83 0) (text "GND"))
+
+  ;; ─────────────────────────────────────────────────
+  ;; STATUS LEDs
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Device:LED") (at 130 80 0) (unit 1)
+    (reference "D1") (value "LED_PWR")
+    (property "Reference" "D1" (at 130 78 0))
+    (property "Value" "Green - Power" (at 130 79 0))
+  )
+  (symbol (lib_id "Device:R") (at 125 80 0) (unit 1)
+    (reference "R4") (value "470R")
+    (property "Reference" "R4" (at 125 78 0))
+    (property "Value" "470R 0805" (at 125 79 0))
+  )
+  (wire (pts (xy 120 80) (xy 124 80)))
+  (label (at 120 80 0) (text "+3V3"))
+
+  (symbol (lib_id "Device:LED") (at 130 83 0) (unit 1)
+    (reference "D2") (value "LED_CAN")
+    (property "Reference" "D2" (at 130 81 0))
+    (property "Value" "Blue - CAN Activity" (at 130 82 0))
+  )
+  (symbol (lib_id "Device:R") (at 125 83 0) (unit 1)
+    (reference "R5") (value "470R")
+    (property "Reference" "R5" (at 125 81 0))
+    (property "Value" "470R 0805" (at 125 82 0))
+  )
+
+  (symbol (lib_id "Device:LED") (at 130 86 0) (unit 1)
+    (reference "D3") (value "LED_4G")
+    (property "Reference" "D3" (at 130 84 0))
+    (property "Value" "Red - 4G Network" (at 130 85 0))
+  )
+  (symbol (lib_id "Device:R") (at 125 86 0) (unit 1)
+    (reference "R6") (value "470R")
+    (property "Reference" "R6" (at 125 84 0))
+    (property "Value" "470R 0805" (at 125 85 0))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; J3 - USB-UART PROGRAMMING HEADER
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_01x04_Male") (at 20 85 0) (unit 1)
+    (reference "J3") (value "PROG_Header")
+    (property "Reference" "J3" (at 20 82 0))
+    (property "Value" "USB-UART Programming" (at 20 83 0))
+    (pin "1" (at 15 84 0) (name "3V3"))
+    (pin "2" (at 15 85 0) (name "GND"))
+    (pin "3" (at 15 86 0) (name "TX0"))
+    (pin "4" (at 15 87 0) (name "RX0"))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; J4 - SIM CARD NANO SLOT
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_01x04_Male") (at 20 95 0) (unit 1)
+    (reference "J4") (value "SIM_Slot")
+    (property "Reference" "J4" (at 20 93 0))
+    (property "Value" "Nano SIM Card Slot" (at 20 94 0))
+    (pin "1" (at 15 94 0) (name "SIM_VCC"))
+    (pin "2" (at 15 95 0) (name "SIM_GND"))
+    (pin "3" (at 15 96 0) (name "SIM_DATA"))
+    (pin "4" (at 15 97 0) (name "SIM_CLK"))
+  )
+
+  ;; ─────────────────────────────────────────────────
+  ;; ANTENNA CONNECTORS
+  ;; ─────────────────────────────────────────────────
+  (symbol (lib_id "Connector:Conn_Coaxial") (at 190 30 0) (unit 1)
+    (reference "J5") (value "4G_ANT")
+    (property "Reference" "J5" (at 190 28 0))
+    (property "Value" "SMA 4G Antenna" (at 190 29 0))
+  )
+  (symbol (lib_id "Connector:Conn_Coaxial") (at 190 50 0) (unit 1)
+    (reference "J6") (value "GPS_ANT")
+    (property "Reference" "J6" (at 190 48 0))
+    (property "Value" "SMA GPS Antenna" (at 190 49 0))
+  )
+
+)

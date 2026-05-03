@@ -1,0 +1,21 @@
+# Claude Code local settings
+.claude/
+
+# Windows thumbnails
+Thumbs.db
+Desktop.ini
+
+# OS metadata
+.DS_Store
+
+# KiCad auto-generated backups
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*-backups/
+
+# KiCad Gerber output (regenerate from PCB editor)
+Gerbers/
+
+# Python cache
+__pycache__/
+*.pyc
